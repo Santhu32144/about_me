@@ -1,0 +1,269 @@
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@300;400;500;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 0 0% 7%;
+    --foreground: 220 10% 90%;
+
+    --card: 0 0% 10%;
+    --card-foreground: 220 10% 90%;
+
+    --popover: 0 0% 10%;
+    --popover-foreground: 220 10% 90%;
+
+    --primary: 220 90% 56%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 220 10% 18%;
+    --secondary-foreground: 220 10% 80%;
+
+    --muted: 220 10% 15%;
+    --muted-foreground: 220 10% 55%;
+
+    --accent: 220 90% 56%;
+    --accent-foreground: 0 0% 100%;
+
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 220 10% 18%;
+    --input: 220 10% 18%;
+    --ring: 220 90% 56%;
+
+    --radius: 0.75rem;
+
+    --cobalt: 220 90% 56%;
+    --cobalt-glow: 220 90% 56% / 0.3;
+    --slate: 220 10% 40%;
+    --charcoal: 0 0% 7%;
+    --charcoal-light: 0 0% 12%;
+
+    --glass-bg: 220 10% 15% / 0.5;
+    --glass-border: 220 10% 30% / 0.3;
+
+    --font-display: 'Space Grotesk', sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+
+    --sidebar-background: 0 0% 8%;
+    --sidebar-foreground: 220 10% 90%;
+    --sidebar-primary: 220 90% 56%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 220 10% 15%;
+    --sidebar-accent-foreground: 220 10% 90%;
+    --sidebar-border: 220 10% 18%;
+    --sidebar-ring: 220 90% 56%;
+  }
+
+  .light {
+    --background: 220 20% 97%;
+    --foreground: 220 20% 10%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 220 20% 10%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 220 20% 10%;
+
+    --primary: 220 90% 50%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 220 15% 92%;
+    --secondary-foreground: 220 15% 30%;
+
+    --muted: 220 15% 94%;
+    --muted-foreground: 220 10% 45%;
+
+    --accent: 220 90% 50%;
+    --accent-foreground: 0 0% 100%;
+
+    --destructive: 0 84% 55%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 220 15% 88%;
+    --input: 220 15% 88%;
+    --ring: 220 90% 50%;
+
+    --cobalt: 220 90% 50%;
+    --cobalt-glow: 220 90% 50% / 0.2;
+    --slate: 220 10% 55%;
+    --charcoal: 220 20% 97%;
+    --charcoal-light: 220 15% 92%;
+
+    --glass-bg: 220 20% 98% / 0.7;
+    --glass-border: 220 15% 80% / 0.4;
+
+    --sidebar-background: 0 0% 100%;
+    --sidebar-foreground: 220 20% 10%;
+    --sidebar-primary: 220 90% 50%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 220 15% 94%;
+    --sidebar-accent-foreground: 220 20% 10%;
+    --sidebar-border: 220 15% 88%;
+    --sidebar-ring: 220 90% 50%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    font-family: var(--font-display);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  code, pre, .font-mono {
+    font-family: var(--font-mono);
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+  }
+
+  ::selection {
+    background: hsl(var(--cobalt) / 0.3);
+    color: hsl(var(--foreground));
+  }
+}
+
+@layer components {
+  .glass-card {
+    @apply rounded-xl border transition-all duration-300;
+    background: hsl(var(--glass-bg));
+    border-color: hsl(var(--glass-border));
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+  }
+
+  .glass-card:hover {
+    border-color: hsl(var(--cobalt) / 0.2);
+  }
+
+  .glow-cobalt {
+    box-shadow: 0 0 30px hsl(var(--cobalt-glow)), 0 0 60px hsl(220 90% 56% / 0.1);
+  }
+
+  .glow-text {
+    text-shadow: 0 0 20px hsl(var(--cobalt-glow));
+  }
+
+  .gradient-cobalt {
+    background: linear-gradient(135deg, hsl(220 90% 56%), hsl(240 80% 60%));
+  }
+
+  .section-padding {
+    @apply px-6 py-28 md:px-12 lg:px-24;
+  }
+
+  .floating-label-group {
+    @apply relative;
+  }
+
+  .floating-label-group input,
+  .floating-label-group textarea {
+    @apply w-full rounded-lg border bg-transparent px-4 pt-6 pb-2 text-foreground outline-none transition-all duration-300;
+    border-color: hsl(var(--glass-border));
+    background: hsl(var(--glass-bg));
+  }
+
+  .floating-label-group input:focus,
+  .floating-label-group textarea:focus {
+    border-color: hsl(var(--cobalt));
+    box-shadow: 0 0 15px hsl(var(--cobalt-glow));
+  }
+
+  .floating-label-group label {
+    @apply absolute left-4 top-4 text-muted-foreground transition-all duration-300 pointer-events-none;
+  }
+
+  .floating-label-group input:focus ~ label,
+  .floating-label-group input:not(:placeholder-shown) ~ label,
+  .floating-label-group textarea:focus ~ label,
+  .floating-label-group textarea:not(:placeholder-shown) ~ label {
+    @apply top-1.5 text-xs;
+    color: hsl(var(--cobalt));
+  }
+
+  .terminal-text {
+    @apply font-mono text-sm;
+    color: hsl(var(--cobalt));
+  }
+
+  /* Section divider */
+  .section-divider {
+    @apply relative h-px w-full max-w-7xl mx-auto;
+    background: linear-gradient(90deg, transparent, hsl(var(--cobalt) / 0.3), transparent);
+  }
+
+  /* Interactive link underline */
+  .link-hover {
+    @apply relative inline-block;
+  }
+  .link-hover::after {
+    content: '';
+    @apply absolute w-full h-px bottom-0 left-0 bg-primary origin-bottom-right transition-transform duration-300;
+    transform: scaleX(0);
+  }
+  .link-hover:hover::after {
+    transform: scaleX(1);
+    transform-origin: bottom-left;
+  }
+
+  /* Tech tag with glow */
+  .tech-tag {
+    @apply text-xs font-mono px-3 py-1 rounded-full bg-secondary text-secondary-foreground transition-all duration-200;
+  }
+  .tech-tag:hover {
+    @apply bg-primary/10 text-primary;
+    box-shadow: 0 0 12px hsl(var(--cobalt) / 0.15);
+  }
+}
+
+@layer utilities {
+  .animate-glow-pulse {
+    animation: glowPulse 3s ease-in-out infinite;
+  }
+
+  @keyframes glowPulse {
+    0%, 100% { box-shadow: 0 0 20px hsl(220 90% 56% / 0.2); }
+    50% { box-shadow: 0 0 40px hsl(220 90% 56% / 0.4); }
+  }
+
+  @keyframes typing {
+    from { width: 0; }
+    to { width: 100%; }
+  }
+
+  @keyframes blink {
+    0%, 50% { border-color: hsl(var(--cobalt)); }
+    51%, 100% { border-color: transparent; }
+  }
+
+  .typing-cursor {
+    border-right: 2px solid hsl(var(--cobalt));
+    animation: blink 1s step-end infinite;
+  }
+
+  /* Smooth scrollbar */
+  ::-webkit-scrollbar {
+    width: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: hsl(var(--muted));
+    border-radius: 3px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: hsl(var(--cobalt) / 0.5);
+  }
+}
