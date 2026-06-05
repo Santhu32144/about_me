@@ -4,52 +4,46 @@ import GradientMesh from "@/components/GradientMesh";
 
 const posts = [
   {
-    title: "Building Type-Safe APIs with tRPC & Zod",
-    excerpt:
-      "How I replaced REST boilerplate with end-to-end type safety across the full stack.",
-    date: "Mar 2026",
-    readTime: "6 min",
-    tags: ["TypeScript", "tRPC", "Backend"],
-    code: `// Define a router with full type inference
-const appRouter = router({
-  user: router({
-    byId: publicProcedure
-      .input(z.object({ id: z.string() }))
-      .query(async ({ input }) => {
-        return db.user.findUnique({
-          where: { id: input.id },
-        });
-      }),
-  }),
-});`,
+    title: "How to Install and Set Up React Native for Beginners",
+    excerpt: "A detailed, step-by-step guide to installing and running React Native on your local machine, perfect for beginners starting their mobile development journey.",
+    date: "Sep 14, 2025",
+    readTime: "3 min",
+    tags: ["React Native", "Android", "Setup"],
+    url: "https://hashnode.com/@Santhu639",
+    code: `npm install -g react-native-cli
+
+npx @react-native-community/cli init MyApp
+
+cd MyApp
+npx react-native run-android`,
   },
   {
-    title: "React Performance: When useMemo Actually Matters",
-    excerpt:
-      "Profiling real-world components to find where memoization helps — and where it hurts.",
-    date: "Feb 2026",
-    readTime: "8 min",
-    tags: ["React", "Performance"],
-    code: `// Only memoize expensive computations
-const sortedData = useMemo(() => {
-  return rawData
-    .filter(item => item.active)
-    .sort((a, b) => b.score - a.score)
-    .slice(0, 100);
-}, [rawData]);`,
+    title: "Best Advice on React Native for Beginners",
+    excerpt: "A structured approach to kickstart your React Native journey with key steps covering installation, running on emulators, managing libraries, and troubleshooting common errors.",
+    date: "Sep 14, 2025",
+    readTime: "4 min",
+    tags: ["React Native", "Beginners", "Guide"],
+    url: "https://hashnode.com/@Santhu639",
+    code: `npx @react-native-community/cli init MyFirstApp
+
+npx react-native start
+
+npx react-native run-android
+
+./gradlew clean  // Clean build when issues occur`,
   },
   {
-    title: "SQL Query Optimization: From 4s to 40ms",
-    excerpt:
-      "A deep dive into indexing strategies, query plans, and the EXPLAIN ANALYZE output that changed everything.",
-    date: "Jan 2026",
-    readTime: "10 min",
-    tags: ["SQL", "PostgreSQL"],
-    code: `-- Add a composite index for the hot path
-CREATE INDEX CONCURRENTLY idx_orders_user_date
-  ON orders (user_id, created_at DESC)
-  INCLUDE (total, status)
-  WHERE status != 'cancelled';`,
+    title: "Best Steps to Use React Native Vector Icons for Android",
+    excerpt: "A comprehensive guide to correctly installing and using React Native Vector Icons in Android, solving common font linking issues and icon rendering problems.",
+    date: "Sep 2, 2025",
+    readTime: "2 min",
+    tags: ["React Native", "Icons", "Android"],
+    url: "https://hashnode.com/@Santhu639",
+    code: `npm install --save react-native-vector-icons
+npm install --save @types/react-native-vector-icons
+
+import Icon from 'react-native-vector-icons/FontAwesome';
+const myIcon = <Icon name="rocket" size={30} color="#900" />;`,
   },
 ];
 
@@ -95,10 +89,13 @@ const BlogSection = () => {
         viewport={{ once: true, margin: "-80px" }}
       >
         {posts.map((post) => (
-          <motion.article
+          <motion.a
             key={post.title}
+            href={post.url}
+            target="_blank"
+            rel="noopener noreferrer"
             variants={cardVariants}
-            className="glass-card group flex flex-col overflow-hidden cursor-pointer"
+            className="glass-card group flex flex-col overflow-hidden cursor-pointer hover:border-primary/50 border border-border/30 transition-all"
             whileHover={{
               scale: 1.02,
               boxShadow: "0 0 40px hsl(220 90% 56% / 0.1)",
@@ -144,7 +141,7 @@ const BlogSection = () => {
                 <ArrowUpRight className="w-4 h-4 text-muted-foreground group-hover:text-primary group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" />
               </div>
             </div>
-          </motion.article>
+          </motion.a>
         ))}
       </motion.div>
     </section>

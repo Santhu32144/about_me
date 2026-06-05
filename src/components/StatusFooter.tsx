@@ -68,9 +68,9 @@ const StatusFooter = () => {
 
         <div className="flex items-center gap-5 text-muted-foreground">
           {[
-            { href: "https://github.com/santo", icon: Github, label: "GitHub" },
-            { href: "https://linkedin.com/in/santo", icon: Linkedin, label: "LinkedIn" },
-            { href: "https://twitter.com/santo", icon: Twitter, label: "Twitter" },
+            { href: "https://github.com/Santhu32144", icon: Github, label: "GitHub" },
+            { href: "https://linkedin.com/in/santhosh-r", icon: Linkedin, label: "LinkedIn" },
+            { href: "https://twitter.com/santhu_dev", icon: Twitter, label: "Twitter" },
           ].map(({ href, icon: Icon, label }) => (
             <a
               key={label}

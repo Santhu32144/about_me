@@ -84,7 +84,7 @@ const HeroSection = () => {
             </h1>
 
             <p className="text-lg md:text-xl text-muted-foreground mb-4 max-w-md leading-relaxed">
-              Full-Stack Developer crafting performant digital experiences, one commit at a time.
+              Full-Stack Developer crafting performant, scalable applications with modern tech. Building Habex and more.
             </p>
 
             {/* Cmd+K hint */}
