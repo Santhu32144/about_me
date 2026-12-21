@@ -1,38 +1,24 @@
 import { useEffect } from "react";
+import { useActiveSection } from "@/hooks/useActiveSection";
 
-const sectionTitles: Record<string, string> = {
-  skills: "Skills — Santo",
-  projects: "Projects — Santo",
-  blog: "Blog — Santo",
-  experience: "Experience — Santo",
-  resume: "Resume — Santo",
-  contact: "Contact — Santo",
+const BASE = "Santhosh | Full Stack Engineer";
+
+const titles: Record<string, string> = {
+  top: BASE,
+  about: "About | Santhosh",
+  work: "Work | Santhosh",
+  projects: "Projects | Santhosh",
+  skills: "Skills | Santhosh",
+  certificates: "Certificates | Santhosh",
+  writing: "Writing | Santhosh",
+  contact: "Contact | Santhosh",
 };
 
+const ids = Object.keys(titles);
+
 export function useDynamicTitle() {
+  const active = useActiveSection(ids);
   useEffect(() => {
-    const sections = Object.keys(sectionTitles);
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries.filter((e) => e.isIntersecting);
-        if (visible.length > 0) {
-          const best = visible.reduce((a, b) =>
-            a.intersectionRatio > b.intersectionRatio ? a : b
-          );
-          const title = sectionTitles[best.target.id];
-          if (title) document.title = title;
-        } else {
-          document.title = "Santo | Full-Stack Developer";
-        }
-      },
-      { rootMargin: "-30% 0px -50% 0px", threshold: [0, 0.3] }
-    );
-
-    sections.forEach((id) => {
-      const el = document.getElementById(id);
-      if (el) observer.observe(el);
-    });
-
-    return () => observer.disconnect();
-  }, []);
+    document.title = titles[active] ?? BASE;
+  }, [active]);
 }

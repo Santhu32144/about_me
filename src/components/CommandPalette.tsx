@@ -1,29 +1,57 @@
-import { useEffect, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { Search, ArrowRight, Command } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import { CornerDownLeft, Search } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import { backgrounds, setBackground, useBackground } from "@/lib/background";
+import { profile } from "@/data/portfolio";
 
-const commands = [
-  { label: "Skills", href: "#skills", icon: "⚡" },
-  { label: "Projects", href: "#projects", icon: "📁" },
-  { label: "Blog", href: "#blog", icon: "📝" },
-  { label: "Experience", href: "#experience", icon: "🛤️" },
-  { label: "Resume", href: "#resume", icon: "📄" },
-  { label: "Contact", href: "#contact", icon: "✉️" },
-  { label: "Back to Top", href: "#", icon: "⬆️" },
-];
+type Command = { label: string; group: string; run: () => void; hint?: string };
+
+const scrollTo = (id: string) => {
+  if (id === "top") window.scrollTo({ top: 0, behavior: "smooth" });
+  else document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+};
 
 const CommandPalette = () => {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState(0);
+  const bg = useBackground();
+  const navigate = useNavigate();
 
-  const filtered = commands.filter((c) =>
-    c.label.toLowerCase().includes(query.toLowerCase())
+  const commands = useMemo<Command[]>(
+    () => [
+      ...[
+        ["Top", "top"],
+        ["About", "about"],
+        ["Work", "work"],
+        ["Projects", "projects"],
+        ["Skills", "skills"],
+        ["Certificates", "certificates"],
+        ["Writing", "writing"],
+        ["Education", "education"],
+        ["Contact", "contact"],
+      ].map(([label, id]) => ({ label, group: "Go to", run: () => scrollTo(id) })),
+      { label: "Play the car game", group: "Actions", run: () => navigate("/drive") },
+      { label: "Download résumé", group: "Actions", run: () => window.open(profile.resume, "_blank") },
+      { label: "Send an email", group: "Actions", run: () => (window.location.href = `mailto:${profile.email}`) },
+      { label: "Open GitHub", group: "Actions", run: () => window.open(profile.github, "_blank", "noreferrer") },
+      { label: "Open LinkedIn", group: "Actions", run: () => window.open(profile.linkedin, "_blank", "noreferrer") },
+      ...backgrounds.map((b) => ({
+        label: `Background: ${b.label}`,
+        group: "Background",
+        hint: bg === b.id ? "Current" : undefined,
+        run: () => setBackground(b.id),
+      })),
+    ],
+    [bg, navigate],
   );
 
+  const filtered = commands.filter((c) => c.label.toLowerCase().includes(query.toLowerCase()));
+
   useEffect(() => {
-    const handler = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key === "k") {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
         setOpen((v) => !v);
         setQuery("");
@@ -31,34 +59,26 @@ const CommandPalette = () => {
       }
       if (e.key === "Escape") setOpen(false);
     };
-    window.addEventListener("keydown", handler);
-    return () => window.removeEventListener("keydown", handler);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  useEffect(() => {
-    if (!open) return;
-    const handler = (e: KeyboardEvent) => {
-      if (e.key === "ArrowDown") {
-        e.preventDefault();
-        setSelected((s) => (s + 1) % filtered.length);
-      } else if (e.key === "ArrowUp") {
-        e.preventDefault();
-        setSelected((s) => (s - 1 + filtered.length) % filtered.length);
-      } else if (e.key === "Enter" && filtered[selected]) {
-        e.preventDefault();
-        navigate(filtered[selected].href);
-      }
-    };
-    window.addEventListener("keydown", handler);
-    return () => window.removeEventListener("keydown", handler);
-  }, [open, filtered, selected]);
-
-  const navigate = (href: string) => {
+  const run = (c: Command) => {
     setOpen(false);
-    if (href === "#") {
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    } else {
-      document.querySelector(href)?.scrollIntoView({ behavior: "smooth" });
+    c.run();
+  };
+
+  const onInputKey = (e: React.KeyboardEvent) => {
+    if (!filtered.length) return;
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      setSelected((s) => (s + 1) % filtered.length);
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      setSelected((s) => (s - 1 + filtered.length) % filtered.length);
+    } else if (e.key === "Enter" && filtered[selected]) {
+      e.preventDefault();
+      run(filtered[selected]);
     }
   };
 
@@ -67,22 +87,25 @@ const CommandPalette = () => {
       {open && (
         <>
           <motion.div
-            className="fixed inset-0 z-[100] bg-background/60 backdrop-blur-sm"
+            className="fixed inset-0 z-[100] bg-ink/70 backdrop-blur-sm"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={() => setOpen(false)}
           />
           <motion.div
-            className="fixed top-[20%] left-1/2 z-[101] w-full max-w-lg -translate-x-1/2"
-            initial={{ opacity: 0, y: -20, scale: 0.95 }}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Command menu"
+            className="fixed left-1/2 top-[18%] z-[101] w-[calc(100%-2rem)] max-w-lg -translate-x-1/2"
+            initial={{ opacity: 0, y: -12, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -20, scale: 0.95 }}
+            exit={{ opacity: 0, y: -12, scale: 0.98 }}
             transition={{ duration: 0.15 }}
           >
-            <div className="glass-card overflow-hidden shadow-2xl" style={{ boxShadow: "0 0 60px hsl(var(--cobalt) / 0.15)" }}>
-              <div className="flex items-center gap-3 px-4 py-3 border-b border-border">
-                <Search className="w-4 h-4 text-muted-foreground" />
+            <div className="panel overflow-hidden rounded-2xl bg-panel/95 shadow-2xl">
+              <div className="flex items-center gap-3 border-b border-line px-4 py-3">
+                <Search className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
                 <input
                   autoFocus
                   value={query}
@@ -90,41 +113,37 @@ const CommandPalette = () => {
                     setQuery(e.target.value);
                     setSelected(0);
                   }}
-                  placeholder="Jump to section..."
-                  className="flex-1 bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground font-mono"
+                  onKeyDown={onInputKey}
+                  placeholder="Jump to a section or run an action"
+                  aria-label="Search commands"
+                  className="flex-1 bg-transparent text-[0.9375rem] text-foreground outline-none placeholder:text-muted-foreground focus-visible:outline-none"
                 />
-                <kbd className="text-[10px] font-mono text-muted-foreground px-1.5 py-0.5 rounded border border-border bg-secondary">
-                  ESC
-                </kbd>
+                <kbd className="rounded border border-line px-1.5 py-0.5 text-[0.6875rem] text-muted-foreground">Esc</kbd>
               </div>
-              <div className="max-h-64 overflow-y-auto p-2">
+              <div className="max-h-80 overflow-y-auto p-2">
                 {filtered.length === 0 ? (
-                  <p className="text-sm text-muted-foreground text-center py-6 font-mono">
-                    No results found.
-                  </p>
+                  <p className="py-6 text-center text-[0.9375rem] text-muted-foreground">No matches. Try “projects” or “résumé”.</p>
                 ) : (
-                  filtered.map((cmd, i) => (
-                    <button
-                      key={cmd.label}
-                      onClick={() => navigate(cmd.href)}
-                      onMouseEnter={() => setSelected(i)}
-                      className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-mono transition-colors ${
-                        i === selected
-                          ? "bg-primary/10 text-primary"
-                          : "text-muted-foreground hover:text-foreground"
-                      }`}
-                    >
-                      <span className="text-base">{cmd.icon}</span>
-                      <span className="flex-1 text-left">{cmd.label}</span>
-                      {i === selected && (
-                        <ArrowRight className="w-3 h-3 text-primary" />
+                  filtered.map((c, i) => (
+                    <div key={c.label}>
+                      {(i === 0 || filtered[i - 1].group !== c.group) && (
+                        <p className="px-3 pb-1 pt-3 text-[0.75rem] text-muted-foreground first:pt-1">{c.group}</p>
                       )}
-                    </button>
+                      <button
+                        type="button"
+                        onClick={() => run(c)}
+                        onMouseEnter={() => setSelected(i)}
+                        className={`flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-[0.9375rem] transition-colors ${
+                          i === selected ? "bg-foreground/[0.07] text-foreground" : "text-foreground/75"
+                        }`}
+                      >
+                        <span className="flex-1">{c.label}</span>
+                        {c.hint && <span className="text-[0.75rem] text-amber">{c.hint}</span>}
+                        {i === selected && <CornerDownLeft className="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />}
+                      </button>
+                    </div>
                   ))
                 )}
-              </div>
-              <div className="px-4 py-2 border-t border-border flex items-center gap-1 text-[10px] text-muted-foreground font-mono">
-                <Command className="w-3 h-3" /> + K to toggle
               </div>
             </div>
           </motion.div>
