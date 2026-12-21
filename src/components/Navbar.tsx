@@ -1,167 +1,138 @@
-import { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { Sun, Moon } from "lucide-react";
+import { useEffect, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import { CarFront, Download, Menu, X } from "lucide-react";
+import { Link } from "react-router-dom";
+import { profile } from "@/data/portfolio";
+import { useActiveSection } from "@/hooks/useActiveSection";
 
-const links = [
-  { label: "Skills", href: "#skills" },
+const navLinks = [
+  { label: "Work", href: "#work" },
   { label: "Projects", href: "#projects" },
-  { label: "Blog", href: "#blog" },
-  { label: "Experience", href: "#experience" },
-  { label: "Resume", href: "#resume" },
+  { label: "Skills", href: "#skills" },
+  { label: "Certificates", href: "#certificates" },
+  { label: "Writing", href: "#writing" },
   { label: "Contact", href: "#contact" },
 ];
 
+const sectionIds = ["top", "about", ...navLinks.map((l) => l.href.slice(1))];
+
 const Navbar = () => {
   const [open, setOpen] = useState(false);
-  const [activeSection, setActiveSection] = useState("");
-  const [dark, setDark] = useState(() => {
-    if (typeof window !== "undefined") {
-      return !document.documentElement.classList.contains("light");
-    }
-    return true;
-  });
+  const [scrolled, setScrolled] = useState(false);
+  const active = useActiveSection(sectionIds);
 
   useEffect(() => {
-    if (dark) {
-      document.documentElement.classList.remove("light");
-    } else {
-      document.documentElement.classList.add("light");
-    }
-  }, [dark]);
-
-  useEffect(() => {
-    const sectionIds = links.map((l) => l.href.replace("#", ""));
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries.filter((e) => e.isIntersecting);
-        if (visible.length > 0) {
-          // Pick the one with the highest intersection ratio
-          const best = visible.reduce((a, b) =>
-            a.intersectionRatio > b.intersectionRatio ? a : b
-          );
-          setActiveSection(best.target.id);
-        }
-      },
-      { rootMargin: "-20% 0px -60% 0px", threshold: [0, 0.25, 0.5] }
-    );
-
-    sectionIds.forEach((id) => {
-      const el = document.getElementById(id);
-      if (el) observer.observe(el);
-    });
-
-    return () => observer.disconnect();
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
   return (
-    <nav className="fixed top-0 left-0 right-0 z-50 glass-card border-0 border-b">
-      <div className="max-w-7xl mx-auto px-6 md:px-12 lg:px-24 flex items-center justify-between h-16">
-        <a href="#" className="text-xl font-bold font-display">
-          Santo<span className="text-primary">.</span>
+    <header
+      className={`fixed inset-x-0 top-0 z-50 transition-colors duration-300 ${
+        scrolled || open ? "border-b border-line/60 bg-ink/70 backdrop-blur-xl" : "border-b border-transparent"
+      }`}
+    >
+      <nav className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5 sm:px-8" aria-label="Main">
+        <a
+          href="#top"
+          className="rounded-md font-expanded text-xl font-extrabold tracking-tight"
+          onClick={() => setOpen(false)}
+          aria-label={`${profile.name}, back to top`}
+        >
+          {profile.name}
+          <span className="text-amber">.</span>
         </a>
 
-        {/* Desktop */}
-        <div className="hidden md:flex items-center gap-1">
-          <button
-            onClick={() => window.dispatchEvent(new KeyboardEvent("keydown", { key: "k", metaKey: true }))}
-            className="mr-2 px-2 py-1 rounded-md border border-border text-[10px] font-mono text-muted-foreground hover:text-primary hover:border-primary/30 transition-colors flex items-center gap-1"
-          >
-            <span>⌘K</span>
-          </button>
-          {links.map((l, i) => {
-            const isActive = activeSection === l.href.replace("#", "");
+        <div className="hidden items-center gap-1 lg:flex">
+          {navLinks.map((l) => {
+            const isActive = active === l.href.slice(1);
             return (
-              <motion.a
-                key={l.label}
+              <a
+                key={l.href}
                 href={l.href}
-                initial={{ opacity: 0, y: -10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.1 + i * 0.05, duration: 0.3 }}
-                className={`relative text-sm px-3 py-1.5 rounded-md font-mono transition-colors ${
-                  isActive
-                    ? "text-primary"
-                    : "text-muted-foreground hover:text-foreground"
+                aria-current={isActive ? "true" : undefined}
+                className={`relative rounded-full px-3.5 py-1.5 text-[0.9375rem] transition-colors ${
+                  isActive ? "text-foreground" : "text-muted-foreground hover:text-foreground"
                 }`}
               >
-                {l.label}
                 {isActive && (
-                  <motion.div
+                  <motion.span
                     layoutId="nav-active"
-                    className="absolute inset-0 rounded-md bg-primary/10"
-                    transition={{ type: "spring", stiffness: 350, damping: 30 }}
+                    className="absolute inset-0 rounded-full bg-foreground/[0.08]"
+                    transition={{ type: "spring", stiffness: 380, damping: 32 }}
                   />
                 )}
-              </motion.a>
+                <span className="relative">{l.label}</span>
+              </a>
             );
           })}
-          <button
-            onClick={() => setDark(!dark)}
-            className="ml-4 p-2 rounded-lg text-muted-foreground hover:text-primary hover:bg-secondary transition-colors"
-            aria-label="Toggle theme"
+          <a
+            href={profile.resume}
+            download
+            className="ml-3 inline-flex items-center gap-2 rounded-full border border-line px-4 py-1.5 text-[0.9375rem] font-semibold transition-colors hover:border-foreground/40"
           >
-            {dark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
-          </button>
+            <Download className="h-4 w-4" aria-hidden="true" />
+            Résumé
+          </a>
+          <Link
+            to="/drive"
+            className="ml-1.5 inline-flex items-center gap-2 rounded-full bg-amber px-4 py-1.5 text-[0.9375rem] font-semibold text-ink transition-transform hover:-translate-y-px"
+          >
+            <CarFront className="h-4 w-4" aria-hidden="true" />
+            Drive
+          </Link>
         </div>
 
-        {/* Mobile toggle */}
-        <div className="flex md:hidden items-center gap-2">
-          <button
-            onClick={() => setDark(!dark)}
-            className="p-2 rounded-lg text-muted-foreground hover:text-primary transition-colors"
-            aria-label="Toggle theme"
-          >
-            {dark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
-          </button>
-          <button
-            className="text-foreground"
-            onClick={() => setOpen(!open)}
-            aria-label="Toggle menu"
-          >
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              {open ? (
-                <path d="M18 6L6 18M6 6l12 12" />
-              ) : (
-                <path d="M3 12h18M3 6h18M3 18h18" />
-              )}
-            </svg>
-          </button>
-        </div>
-      </div>
+        <button
+          className="grid h-10 w-10 place-items-center rounded-lg text-foreground lg:hidden"
+          onClick={() => setOpen((v) => !v)}
+          aria-expanded={open}
+          aria-controls="mobile-menu"
+          aria-label={open ? "Close menu" : "Open menu"}
+        >
+          {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+        </button>
+      </nav>
 
-      {/* Mobile menu */}
       <AnimatePresence>
         {open && (
           <motion.div
+            id="mobile-menu"
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: "auto" }}
             exit={{ opacity: 0, height: 0 }}
-            className="md:hidden overflow-hidden border-t border-border"
-            style={{ background: "hsl(var(--background) / 0.95)", backdropFilter: "blur(16px)" }}
+            className="overflow-hidden lg:hidden"
           >
-            <div className="px-6 py-4 flex flex-col gap-1">
-              {links.map((l) => {
-                const isActive = activeSection === l.href.replace("#", "");
-                return (
-                  <a
-                    key={l.label}
-                    href={l.href}
-                    className={`text-sm px-3 py-2 rounded-md font-mono transition-colors ${
-                      isActive
-                        ? "text-primary bg-primary/10"
-                        : "text-muted-foreground hover:text-primary"
-                    }`}
-                    onClick={() => setOpen(false)}
-                  >
-                    {l.label}
-                  </a>
-                );
-              })}
+            <div className="flex flex-col gap-1 px-5 pb-5">
+              {navLinks.map((l) => (
+                <a
+                  key={l.href}
+                  href={l.href}
+                  onClick={() => setOpen(false)}
+                  className="rounded-lg px-3 py-2.5 text-lg text-foreground/90 hover:bg-foreground/5"
+                >
+                  {l.label}
+                </a>
+              ))}
+              <a
+                href={profile.resume}
+                download
+                className="mt-2 inline-flex items-center justify-center gap-2 rounded-full border border-line px-4 py-2.5 font-semibold"
+              >
+                <Download className="h-4 w-4" aria-hidden="true" />
+                Download résumé
+              </a>
+              <Link to="/drive" className="mt-1 inline-flex items-center justify-center gap-2 rounded-full bg-amber px-4 py-2.5 font-semibold text-ink">
+                <CarFront className="h-4 w-4" aria-hidden="true" />
+                Play the car game
+              </Link>
             </div>
           </motion.div>
         )}
       </AnimatePresence>
-    </nav>
+    </header>
   );
 };
 

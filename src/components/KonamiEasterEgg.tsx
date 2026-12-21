@@ -79,10 +79,10 @@ const KonamiEasterEgg = () => {
             transition={{ duration: 3 }}
           >
             <div className="text-center">
-              <p className="text-4xl md:text-6xl font-bold font-display glow-text text-primary">
+              <p className="text-4xl md:text-6xl font-extrabold font-expanded text-primary drop-shadow-[0_0_24px_hsl(var(--amber)/0.5)]">
                 🎮 Achievement Unlocked!
               </p>
-              <p className="text-lg md:text-xl font-mono text-muted-foreground mt-4">
+              <p className="text-lg md:text-xl text-muted-foreground mt-4">
                 You found the secret Konami Code!
               </p>
             </div>
